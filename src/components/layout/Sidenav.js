@@ -191,7 +191,7 @@ function Sidenav({ color }) {
             >
               {tables}
             </span>
-            <span className="label">Tables</span>
+            <span className="label">Change Of Membership</span>
           </NavLink>
         </Menu.Item>
         <Menu.Item key="3">
