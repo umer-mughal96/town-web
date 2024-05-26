@@ -1,0 +1,9 @@
+import Http from "./api";
+
+export const createNdc = (data) => {
+  return Http.post(`/ndc/apply`, data);
+};
+
+export const getAllNdcs = (params) => {
+  return Http.get(`/ndc/all?${params}`);
+};

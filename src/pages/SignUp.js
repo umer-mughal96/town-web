@@ -158,9 +158,9 @@ export default class SignUp extends Component {
                 </Menu.Item>
               </Menu>
             </div>
-            <div className="header-col header-btn">
+            {/* <div className="header-col header-btn">
               <Button type="false">FREE DOWNLOAD</Button>
-            </div>
+            </div> */}
           </Header>
 
           <Content className="p-0">
@@ -250,7 +250,7 @@ export default class SignUp extends Component {
               </p>
             </Card>
           </Content>
-          <Footer>
+          {/* <Footer>
             <Menu mode="horizontal">
               <Menu.Item>Company</Menu.Item>
               <Menu.Item>About Us</Menu.Item>
@@ -289,7 +289,7 @@ export default class SignUp extends Component {
               {" "}
               Copyright © 2021 Muse by <a href="#pablo">Creative Tim</a>.{" "}
             </p>
-          </Footer>
+          </Footer> */}
         </div>
       </>
     );

@@ -1,0 +1,30 @@
+.form-container {
+  margin: 0 auto;
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+}
+
+.form-field {
+  margin-bottom: 26px;
+}
+
+.form-field label {
+  margin-bottom: 8px;
+  font-weight: bold;
+}
+
+.error {
+  color: red;
+  font-size: 12px;
+}
+
+.checkbox-field {
+  margin-bottom: 8px;
+}
+
+.ndc-submit-btn {
+  width: 100%;
+  text-align: center;
+}
