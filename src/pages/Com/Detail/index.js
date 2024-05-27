@@ -1,185 +1,345 @@
-import { Row, Col, Card, Button, Typography } from "antd";
-import { Input, Descriptions, Tabs } from "antd";
-import FormComponent from "../../../components/ndc/Form";
+import { Card, Descriptions, Typography } from "antd";
 import { useEffect, useState } from "react";
-import { LandApi, NdcApi } from "../../../apis";
+import { LandApi } from "../../../apis";
 import "./styles.css";
-import Tables from "../../../components/table";
-import { PAGE_LIMIT } from "../../../constants/config";
-import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
+import {
+  useHistory,
+  useParams,
+} from "react-router-dom/cjs/react-router-dom.min";
 import { ROUTES } from "../../../constants/route";
-
-const { Title } = Typography;
-const TabPane = Tabs.TabPane;
+import Tables from "../../../components/table";
 
 function ComDetail() {
-  const [searchValue, setSearchValue] = useState("");
   const [land, setLand] = useState("");
-  const [ndcs, setNdcs] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [total, setTotalPage] = useState(0);
+  const [memberInfo, setMemberInfo] = useState("");
+
   const history = useHistory();
-
-  const [params, setParams] = useState({
-    query: {},
-    options: {
-      limit: PAGE_LIMIT,
-      skip: 0,
-      // sort: {
-      //   [orderBy]: order,
-      // },
-    },
-  });
-
-  const handleSearch = () => {
-    if (searchValue) {
-      setLoading(true);
-      LandApi.getLandByRegisNo(searchValue)
-        .then((res) => {
-          setLand(res.land);
-          setLoading(false);
-        })
-        .catch((err) => {
-          console.log("🚀 ~ handleSearch ~ err:", err);
-          setLoading(false);
-          setLand("");
-        });
-    }
-  };
-
-  const handleTableChange = (pagination) => {
-    setPageNumber(pagination.current);
-    setParams({
-      ...params,
-      options: {
-        ...params.options,
-        skip: (pagination.current - 1) * PAGE_LIMIT,
-      },
-    });
-  };
+  const { id: landId } = useParams();
 
   const handleViewDetails = (record) => {
     history.push(ROUTES.COM.DETAIL.replace(":id", record.land.id));
   };
 
-  const fetchNdcs = () => {
-    const optionsString = encodeURIComponent(JSON.stringify(params.options));
-    const queryString = encodeURIComponent(JSON.stringify(params.query));
-    const finalQueryString = `options=${optionsString}&query=${queryString}`;
-    NdcApi.getAllNdcs(finalQueryString)
+  const fetchLandDetail = () => {
+    setLoading(true);
+    LandApi.getLandById(landId)
       .then((res) => {
-        setNdcs(res.ndcs);
-        setTotalPage(res.pagination.total);
+        setLand(res.land);
+        const currentOwner = res.land.histories.find(
+          (history) => history.currentOwner == true
+        );
+        setMemberInfo(currentOwner);
+        setLoading(false);
       })
       .catch((err) => {
         console.log("🚀 ~ .then ~ err:", err);
+        setLoading(false);
+        setLand("");
       });
   };
 
   useEffect(() => {
-    fetchNdcs();
-  }, [land, pageNumber]);
+    if (landId) {
+      fetchLandDetail();
+    }
+  }, [landId]);
 
-  const columns = [
+  const bookingColumns = [
     {
-      title: "Registration No",
-      dataIndex: "land",
-      key: "land",
-      render: (item) => item?.registrationNo || "",
+      title: "Due Date",
+      dataIndex: "dueDate",
+      key: "dueDate",
+      // render: (item) => item?.registrationNo || "",
     },
     {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
+      title: "Due Amount",
+      dataIndex: "dueAmount",
+      key: "dueAmount",
     },
     {
-      title: "Applicant Name",
-      dataIndex: "applicantName",
-      key: "applicantName",
+      title: "Rebat Amount",
+      dataIndex: "rebatAmount",
+      key: "rebatAmount",
     },
     {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
+      title: "Receive Amount",
+      dataIndex: "receiveAmount",
+      key: "receiveAmount",
+    },
+    {
+      title: "Os Amount",
+      dataIndex: "osAmount",
+      key: "osAmount",
+    },
+    {
+      title: "Receipt No",
+      dataIndex: "receiptNo",
+      key: "receiptNo",
+    },
+    {
+      title: "Receipt Amount",
+      dataIndex: "receiptAmount",
+      key: "receiptAmount",
+    },
+    {
+      title: "Date",
+      dataIndex: "date",
+      key: "date",
+    },
+    {
+      title: "Adjustment Amount",
+      dataIndex: "adjustmentAmount",
+      key: "adjustmentAmount",
+    },
+  ];
+  const installmentColumns = [
+    {
+      title: "Inst#",
+      dataIndex: "installmentNo",
+      key: "installmentNo",
+      // render: (item) => item?.registrationNo || "",
+    },
+    {
+      title: "Due Date",
+      dataIndex: "dueDate",
+      key: "dueDate",
+      // render: (item) => item?.registrationNo || "",
+    },
+    {
+      title: "Due Amount",
+      dataIndex: "dueAmount",
+      key: "dueAmount",
+    },
+    {
+      title: "Rebat Amount",
+      dataIndex: "rebatAmount",
+      key: "rebatAmount",
+    },
+    {
+      title: "Receive Amount",
+      dataIndex: "receiveAmount",
+      key: "receiveAmount",
+    },
+    {
+      title: "Os Amount",
+      dataIndex: "osAmount",
+      key: "osAmount",
+    },
+    {
+      title: "Receipt No",
+      dataIndex: "receiptNo",
+      key: "receiptNo",
+    },
+    {
+      title: "Receipt Amount",
+      dataIndex: "receiptAmount",
+      key: "receiptAmount",
+    },
+    {
+      title: "Date",
+      dataIndex: "date",
+      key: "date",
+    },
+    {
+      title: "Adjustment Amount",
+      dataIndex: "adjustmentAmount",
+      key: "adjustmentAmount",
+    },
+  ];
+
+  const historyColumns = [
+    {
+      title: "Cnic",
+      dataIndex: "cnic",
+      key: "cnic",
+    },
+    {
+      title: "Name",
+      dataIndex: "name",
+      key: "name",
+    },
+    {
+      title: "Father/Husband Name",
+      dataIndex: "fatherHusbandName",
+      key: "fatherHusbandName",
+    },
+    {
+      title: "Transfer Date",
+      dataIndex: "transferDate",
+      key: "transferDate",
+    },
+  ];
+
+  const alertColumns = [
+    {
+      title: "Narration",
+      dataIndex: "narration",
+      key: "narration",
+    },
+    {
+      title: "Post By",
+      dataIndex: "postBy",
+      key: "postBy",
+    },
+    {
+      title: "Posting Date",
+      dataIndex: "postingDate",
+      key: "postingDate",
     },
   ];
 
   return (
     <>
       <div className="tabled">
-        <Tabs defaultActiveKey="1" className="custom-tabs">
-          <TabPane tab="NDC" key="1">
-            <Title level={2}>Create New NDC</Title>
-            <div className="search-box">
-              <Row gutter={16}>
-                <Col span={12}>
-                  <Input
-                    value={searchValue}
-                    onChange={(e) => setSearchValue(e.target.value)}
-                    placeholder="Enter membership no"
-                  />
-                </Col>
-                <Col span={12}>
-                  <Button
-                    type="primary"
-                    onClick={handleSearch}
-                    disabled={loading}
-                    loading={loading}
-                  >
-                    Search
-                  </Button>
-                </Col>
-              </Row>
-            </div>
-            <Row gutter={16}>
-              <Col span={12}>
-                <div className="form-field">
-                  {/* <Field name="applicantName" as={Input} /> */}
-                  {/* <ErrorMessage
-                  name="applicantName"
-                  component="div"
-                  className="error"
-                /> */}
-                </div>
-              </Col>
-            </Row>
-            {land && (
-              <Card className="api-data-card">
-                <Descriptions title="Details" bordered>
-                  <Descriptions.Item label="Registration No">
-                    {land.registrationNo}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Dimension">
-                    {land.dimension}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Block Name">
-                    {land.blockName}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
+        {land && memberInfo && (
+          <Card className="api-data-card">
+            <Descriptions title="Member Information" bordered>
+              <Descriptions.Item label="Registration No">
+                {land.registrationNo}
+              </Descriptions.Item>
+              <Descriptions.Item label="Cnic">
+                {memberInfo.cnic}
+              </Descriptions.Item>
+              <Descriptions.Item label="Member Name">
+                {memberInfo.name}
+              </Descriptions.Item>
+              <Descriptions.Item label="SonOf">
+                {memberInfo.sonOf}
+              </Descriptions.Item>
+              <Descriptions.Item label="Address">
+                {memberInfo.address}
+              </Descriptions.Item>
+              <Descriptions.Item label="Mobile">
+                {memberInfo.mobile}
+              </Descriptions.Item>
+            </Descriptions>
+          </Card>
+        )}
+        {land && (
+          <Card className="api-data-card">
+            <Descriptions title="Plot Information" bordered>
+              <Descriptions.Item label="Block Name">
+                {land.blockName}
+              </Descriptions.Item>
+              <Descriptions.Item label="Type">{land.type}</Descriptions.Item>
+              <Descriptions.Item label="Dimension">
+                {land.dimension}
+              </Descriptions.Item>
+              <Descriptions.Item label="Plot No">
+                {land.plotNo}
+              </Descriptions.Item>
+              <Descriptions.Item label="House No">
+                {land.houseNo}
+              </Descriptions.Item>
+              <Descriptions.Item label="Street">
+                {land.street}
+              </Descriptions.Item>
+              <Descriptions.Item label="Category & Size">
+                {land.categoryAndSize}
+              </Descriptions.Item>
+              <Descriptions.Item label="Payment Code">
+                {land.paymentCode}
+              </Descriptions.Item>
+              <Descriptions.Item label="Booking Date">
+                {land.bookingDate}
+              </Descriptions.Item>
+            </Descriptions>
+          </Card>
+        )}
+        {land && (
+          <Card className="api-data-card">
+            <Descriptions title="Payment Details" bordered>
+              <Descriptions.Item label="Net Price">
+                {land.netPrice}
+              </Descriptions.Item>
+              <Descriptions.Item label="Total Received">
+                {land.totalReceived} {"%"}
+              </Descriptions.Item>
+              <Descriptions.Item label="Receive Amount">
+                {land.receiveAmount}
+              </Descriptions.Item>
+              <Descriptions.Item label="Hold Amount">
+                {land.holdAmount}
+              </Descriptions.Item>
+              <Descriptions.Item label="Outstanding Amount">
+                {land.outstandingAmount}
+              </Descriptions.Item>
+              <Descriptions.Item label="Over Due Amount">
+                {land.overDueAmount}
+              </Descriptions.Item>
+            </Descriptions>
+          </Card>
+        )}
+        {land.bookings?.length > 0 && (
+          <Tables
+            columns={bookingColumns}
+            data={land.bookings}
+            loading={loading}
+            title={"Bookings"}
+            pagination={false}
+          />
+        )}
+        {land.installments?.length > 0 && (
+          <Tables
+            columns={installmentColumns}
+            data={land.installments}
+            loading={loading}
+            title={"Installments"}
+            pagination={false}
+          />
+        )}
+        {land?.subTotal && (
+          <Card className="api-data-card">
+            <Descriptions title="Sub Total" bordered>
+              <Descriptions.Item label="Due Amount">
+                {land.subTotal.dueAmount}
+              </Descriptions.Item>
+              <Descriptions.Item label="Receieve Amount">
+                {land.subTotal.receieveAmount}
+              </Descriptions.Item>
+              <Descriptions.Item label="Adjustment Amount">
+                {land.subTotal.adjustmentAmount}
+              </Descriptions.Item>
+            </Descriptions>
+          </Card>
+        )}
+        {land?.grandTotal && (
+          <Card className="api-data-card">
+            <Descriptions title="Grand Total" bordered>
+              <Descriptions.Item label="Due Amount">
+                {land.grandTotal.dueAmount}
+              </Descriptions.Item>
+              <Descriptions.Item label="Receieve Amount">
+                {land.grandTotal.receieveAmount}
+              </Descriptions.Item>
+              <Descriptions.Item label="Adjustment Amount">
+                {land.grandTotal.adjustmentAmount}
+              </Descriptions.Item>
+            </Descriptions>
+          </Card>
+        )}
+        {land.histories?.length > 0 && (
+          <Tables
+            columns={historyColumns}
+            data={land.histories.filter(
+              (history) => history.currentOwner != true
             )}
-            {land && (
-              <FormComponent
-                land={land}
-                setLand={setLand}
-                setSearchValue={setSearchValue}
-              />
-            )}
-          </TabPane>
-          <TabPane tab="COM" key="2">
-            <Title level={2}>NDCS</Title>
-            <Tables
-              columns={columns}
-              data={ndcs}
-              onViewDetails={handleViewDetails}
-              handleTableChange={handleTableChange}
-              total={total}
-              loading={loading}
-              current={pageNumber}
-            />
-          </TabPane>
-        </Tabs>
+            loading={loading}
+            title={"History"}
+            pagination={false}
+          />
+        )}
+
+        {land.alerts?.length > 0 && (
+          <Tables
+            columns={alertColumns}
+            data={land.alerts}
+            loading={loading}
+            title={"Alerts"}
+            pagination={false}
+          />
+        )}
       </div>
     </>
   );

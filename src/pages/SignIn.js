@@ -34,6 +34,8 @@ import { AuthApi } from "../apis";
 import { useDispatch } from "react-redux";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import { ROUTES } from "../constants/route";
+import { message } from "antd";
+import { showMessage } from "../utilities/message";
 
 function onChange(checked) {
   console.log(`switch to ${checked}`);
@@ -124,6 +126,7 @@ const SignIn = () => {
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
   const history = useHistory();
+  const [messageApi] = message.useMessage();
 
   const onFinish = (values) => {
     setLoading(true);
@@ -132,17 +135,26 @@ const SignIn = () => {
         const { user, tokens } = res;
         // setSubmitting(false);
         if (user) {
+          if (tokens?.access) {
+            localStorage.setItem("access-token", tokens.access.token);
+          }
           dispatch(setUser(user));
+          showMessage("success", "Logged In");
           setLoading(false);
         }
 
-        if (tokens?.access) {
-          localStorage.setItem("access-token", tokens.access.token);
-        }
         history.push(ROUTES.DASHBOARD);
       })
       .catch((err) => {
         console.log("🚀 ~ SignIn ~ onFinish ~ err:", err);
+        showMessage(
+          "error",
+          `${
+            err.msg == "Unauthorized"
+              ? "Incorrect username or password"
+              : "Unexpected Error"
+          }`
+        );
         setLoading(false);
       });
   };
@@ -155,9 +167,9 @@ const SignIn = () => {
       <Layout className="layout-default layout-signin">
         <Header>
           <div className="header-col header-brand">
-            <h5>Garden Town Dashboard</h5>
+            <h1>Garden Town Dashboard</h1>
           </div>
-          <div className="header-col header-nav">
+          {/* <div className="header-col header-nav">
             <Menu mode="horizontal" defaultSelectedKeys={["1"]}>
               <Menu.Item key="1">
                 <Link to="/dashboard">
@@ -184,7 +196,7 @@ const SignIn = () => {
                 </Link>
               </Menu.Item>
             </Menu>
-          </div>
+          </div> */}
           {/* <div className="header-col header-btn">
               <Button type="primary">FREE DOWNLOAD</Button>
             </div> */}
@@ -195,6 +207,7 @@ const SignIn = () => {
               xs={{ span: 24, offset: 0 }}
               lg={{ span: 6, offset: 2 }}
               md={{ span: 12 }}
+              style={{ paddingLeft: 0, paddingRight: 0 }}
             >
               <Title className="mb-15">Sign In</Title>
               <Title className="font-regular text-muted" level={5}>
@@ -253,15 +266,15 @@ const SignIn = () => {
                     SIGN IN
                   </Button>
                 </Form.Item>
-                <p className="font-semibold text-muted">
+                {/* <p className="font-semibold text-muted">
                   Don't have an account?{" "}
                   <Link to="/sign-up" className="text-dark font-bold">
                     Sign Up
                   </Link>
-                </p>
+                </p> */}
               </Form>
             </Col>
-            <Col
+            {/* <Col
               className="sign-img"
               style={{ padding: 12 }}
               xs={{ span: 24 }}
@@ -269,7 +282,7 @@ const SignIn = () => {
               md={{ span: 12 }}
             >
               <img src={signinbg} alt="" />
-            </Col>
+            </Col> */}
           </Row>
         </Content>
         {/* <Footer>

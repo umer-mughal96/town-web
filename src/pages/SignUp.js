@@ -128,9 +128,9 @@ export default class SignUp extends Component {
         <div className="layout-default ant-layout layout-sign-up">
           <Header>
             <div className="header-col header-brand">
-              <h5>Garden Town Dashboard</h5>
+              <h1>Garden Town Dashboard</h1>
             </div>
-            <div className="header-col header-nav">
+            {/* <div className="header-col header-nav">
               <Menu mode="horizontal" defaultSelectedKeys={["1"]}>
                 <Menu.Item key="1">
                   <Link to="/dashboard">
@@ -157,7 +157,7 @@ export default class SignUp extends Component {
                   </Link>
                 </Menu.Item>
               </Menu>
-            </div>
+            </div> */}
             {/* <div className="header-col header-btn">
               <Button type="false">FREE DOWNLOAD</Button>
             </div> */}
@@ -176,21 +176,8 @@ export default class SignUp extends Component {
 
             <Card
               className="card-signup header-solid h-full ant-card pt-0"
-              title={<h5>Register With</h5>}
               bordered="false"
             >
-              <div className="sign-up-gateways">
-                <Button type="false">
-                  <img src={logo1} alt="logo 1" />
-                </Button>
-                <Button type="false">
-                  <img src={logo2} alt="logo 2" />
-                </Button>
-                <Button type="false">
-                  <img src={logo3} alt="logo 3" />
-                </Button>
-              </div>
-              <p className="text-center my-25 font-semibold text-muted">Or</p>
               <Form
                 name="basic"
                 initialValues={{ remember: true }}

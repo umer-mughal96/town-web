@@ -8,6 +8,8 @@ import Tables from "../../components/table";
 import { PAGE_LIMIT } from "../../constants/config";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import { ROUTES } from "../../constants/route";
+import { EyeFilled } from "@ant-design/icons";
+import { ReactComponent as EyeSvg } from "../../assets/images/eye-svgrepo-com.svg";
 
 const { Title } = Typography;
 const TabPane = Tabs.TabPane;
@@ -18,13 +20,17 @@ function Com() {
   const [ndcs, setNdcs] = useState([]);
   const [loading, setLoading] = useState(false);
   const [pageNumber, setPageNumber] = useState(1);
-  const [total, setTotalPage] = useState(0);
   const history = useHistory();
+  const [pagination, setPagination] = useState({
+    current: 1,
+    pageSize: PAGE_LIMIT,
+    total: 0,
+  });
 
   const [params, setParams] = useState({
     query: {},
     options: {
-      limit: PAGE_LIMIT,
+      limit: pagination.pageSize,
       skip: 0,
       // sort: {
       //   [orderBy]: order,
@@ -48,13 +54,18 @@ function Com() {
     }
   };
 
-  const handleTableChange = (pagination) => {
-    setPageNumber(pagination.current);
+  const handleTableChange = (page, pageSize) => {
+    setPageNumber(page);
+    setPagination({
+      ...pagination,
+      current: page,
+      pageSize: pageSize,
+    });
     setParams({
       ...params,
       options: {
         ...params.options,
-        skip: (pagination.current - 1) * PAGE_LIMIT,
+        skip: (page - 1) * pageSize,
       },
     });
   };
@@ -70,7 +81,10 @@ function Com() {
     NdcApi.getAllNdcs(finalQueryString)
       .then((res) => {
         setNdcs(res.ndcs);
-        setTotalPage(res.pagination.total);
+        setPagination({
+          ...pagination,
+          total: res.pagination.total,
+        });
       })
       .catch((err) => {
         console.log("🚀 ~ .then ~ err:", err);
@@ -89,11 +103,6 @@ function Com() {
       render: (item) => item?.registrationNo || "",
     },
     {
-      title: "Status",
-      dataIndex: "status",
-      key: "status",
-    },
-    {
       title: "Applicant Name",
       dataIndex: "applicantName",
       key: "applicantName",
@@ -102,6 +111,13 @@ function Com() {
       title: "Status",
       dataIndex: "status",
       key: "status",
+    },
+    {
+      title: "Details",
+      key: "details",
+      render: (text, record) => (
+        <EyeSvg onClick={() => handleViewDetails(record)} />
+      ),
     },
   ];
 
@@ -168,15 +184,17 @@ function Com() {
             )}
           </TabPane>
           <TabPane tab="COM" key="2">
-            <Title level={2}>NDCS</Title>
             <Tables
               columns={columns}
               data={ndcs}
-              onViewDetails={handleViewDetails}
+              // onViewDetails={handleViewDetails}
               handleTableChange={handleTableChange}
-              total={total}
+              total={pagination.total}
               loading={loading}
-              current={pageNumber}
+              current={pagination.current}
+              pageSize={pagination.pageSize}
+              title={"NDCS"}
+              pagination={true}
             />
           </TabPane>
         </Tabs>

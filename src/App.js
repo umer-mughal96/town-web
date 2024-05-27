@@ -23,11 +23,13 @@ import {
 import { ROUTES } from "./constants/route";
 import { useEffect, useState } from "react";
 import ComDetail from "./pages/Com/Detail";
+import { message } from "antd";
 
 function App() {
   const user = useSelector(getAccount);
   const [loading, setLoading] = useState(false);
   const location = useLocation();
+  const [messageApi, contextHolder] = message.useMessage();
 
   const dispatch = useDispatch();
   const history = useHistory();
@@ -58,11 +60,11 @@ function App() {
 
   useEffect(() => {
     checkAuth();
-    console.log("🚀 ~ App ~ location:", location);
   }, []);
 
   return (
     <div className="App">
+      {contextHolder}
       {!loading && (
         <Switch>
           {!user ? (

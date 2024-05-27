@@ -1,40 +1,43 @@
 import React from "react";
-import { Table, Button, Pagination } from "antd";
+import { Table, Button, Typography, Pagination } from "antd";
 import { EyeFilled } from "@ant-design/icons";
-
+import "./styles.css";
+const { Title } = Typography;
 const Tables = ({
   columns,
   data,
   total,
-  onViewDetails,
   current = 1,
   pageSize = 12,
   handleTableChange,
   loading,
+  title,
+  pagination = false,
 }) => {
   // Add a detail view icon to each row
   const enhancedColumns = [
     ...columns,
-    {
-      title: "Details",
-      key: "details",
-      render: (text, record) => (
-        <Button icon={<EyeFilled />} onClick={() => onViewDetails(record)} />
-      ),
-    },
   ];
 
   return (
-    <>
+    <div className="table">
+      {title && <Title level={4}>{title}</Title>}
       <Table
         columns={enhancedColumns}
         dataSource={data}
-        rowKey="id" // Assuming each data object has a unique 'id' field
-        pagination={{ current, pageSize, total }}
+        rowKey="id"
+        pagination={false}
         loading={loading}
-        onChange={handleTableChange}
       />
-    </>
+      {pagination && (
+        <Pagination
+          current={current}
+          pageSize={pageSize}
+          total={total}
+          onChange={handleTableChange}
+        />
+      )}
+    </div>
   );
 };
 
