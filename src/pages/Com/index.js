@@ -8,9 +8,8 @@ import Tables from "../../components/table";
 import { PAGE_LIMIT } from "../../constants/config";
 import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 import { ROUTES } from "../../constants/route";
-import { EyeFilled } from "@ant-design/icons";
-import { ReactComponent as EyeSvg } from "../../assets/images/eye-svgrepo-com.svg";
-
+import { ReactComponent as EditSvg } from "../../assets/images/edit-button-svgrepo-com.svg";
+import moment from "moment";
 const { Title } = Typography;
 const TabPane = Tabs.TabPane;
 
@@ -19,6 +18,7 @@ function Com() {
   const [land, setLand] = useState("");
   const [ndcs, setNdcs] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [memberInfo, setMemberInfo] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
   const history = useHistory();
   const [pagination, setPagination] = useState({
@@ -32,9 +32,9 @@ function Com() {
     options: {
       limit: pagination.pageSize,
       skip: 0,
-      // sort: {
-      //   [orderBy]: order,
-      // },
+      sort: {
+        createdAt: "desc",
+      },
     },
   });
 
@@ -44,6 +44,10 @@ function Com() {
       LandApi.getLandByRegisNo(searchValue)
         .then((res) => {
           setLand(res.land);
+          const currentOwner = res.land.histories.find(
+            (history) => history.currentOwner == true
+          );
+          setMemberInfo(currentOwner);
           setLoading(false);
         })
         .catch((err) => {
@@ -71,7 +75,7 @@ function Com() {
   };
 
   const handleViewDetails = (record) => {
-    history.push(ROUTES.COM.DETAIL.replace(":id", record.land.id));
+    history.push(ROUTES.COM.DETAIL.replace(":id", record.id));
   };
 
   const fetchNdcs = () => {
@@ -108,6 +112,12 @@ function Com() {
       key: "applicantName",
     },
     {
+      title: "Apply Date",
+      dataIndex: "applyDate",
+      key: "applyDate",
+      render: (date) => date.substring(0, 10),
+    },
+    {
       title: "Status",
       dataIndex: "status",
       key: "status",
@@ -116,7 +126,7 @@ function Com() {
       title: "Details",
       key: "details",
       render: (text, record) => (
-        <EyeSvg onClick={() => handleViewDetails(record)} />
+        <EditSvg onClick={() => handleViewDetails(record)} />
       ),
     },
   ];
@@ -160,17 +170,59 @@ function Com() {
                 </div>
               </Col>
             </Row>
-            {land && (
+            {land && memberInfo && (
               <Card className="api-data-card">
-                <Descriptions title="Details" bordered>
+                <Descriptions title="Member Information" bordered>
                   <Descriptions.Item label="Registration No">
                     {land.registrationNo}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Cnic">
+                    {memberInfo.cnic}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Member Name">
+                    {memberInfo.name}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="SonOf">
+                    {memberInfo.sonOf}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Address">
+                    {memberInfo.address}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Mobile">
+                    {memberInfo.mobile}
+                  </Descriptions.Item>
+                </Descriptions>
+              </Card>
+            )}
+            {land && (
+              <Card className="api-data-card">
+                <Descriptions title="Plot Information" bordered>
+                  <Descriptions.Item label="Block Name">
+                    {land.blockName}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Type">
+                    {land.type}
                   </Descriptions.Item>
                   <Descriptions.Item label="Dimension">
                     {land.dimension}
                   </Descriptions.Item>
-                  <Descriptions.Item label="Block Name">
-                    {land.blockName}
+                  <Descriptions.Item label="Plot No">
+                    {land.plotNo}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="House No">
+                    {land.houseNo}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Street">
+                    {land.street}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Category & Size">
+                    {land.categoryAndSize}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Payment Code">
+                    {land.paymentCode}
+                  </Descriptions.Item>
+                  <Descriptions.Item label="Booking Date">
+                    {land.bookingDate}
                   </Descriptions.Item>
                 </Descriptions>
               </Card>
@@ -180,6 +232,7 @@ function Com() {
                 land={land}
                 setLand={setLand}
                 setSearchValue={setSearchValue}
+                memberInfo={memberInfo}
               />
             )}
           </TabPane>

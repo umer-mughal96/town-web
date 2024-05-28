@@ -13,6 +13,7 @@
 .form-field label {
   margin-bottom: 8px;
   font-weight: bold;
+  margin-right: 10px;
 }
 
 .error {

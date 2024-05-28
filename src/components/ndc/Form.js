@@ -1,21 +1,16 @@
 import React, { useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
-import { Input, Checkbox, Button, Row, Col } from "antd";
+import { Input, Checkbox, Button, Row, Col, Radio } from "antd";
 import "./style.css"; // Create this file for custom styles
 import { NdcApi } from "../../apis";
 
 const validationSchema = Yup.object().shape({
+  applicantType: Yup.string().required("Please select Applicant Type"),
+  cnic: Yup.string().required("Please select Applicant Type"),
   applicantName: Yup.string().required("Applicant Name is required"),
-  phbNo: Yup.string().required("PHB No is required"),
-  membershipNo: Yup.string().required("Membership No is required"),
   sonOf: Yup.string().required("Son Of is required"),
-  block: Yup.string().required("Block is required"),
-  phase: Yup.string().required("Phase is required"),
-  area: Yup.string().required("Area is required"),
-  appliedBy: Yup.string().required("Applied By is required"),
   phoneNo: Yup.string().required("Phone No is required"),
-  remarks: Yup.string().required("Remarks is required"),
   fileCheckList: Yup.object().shape({
     originalFile: Yup.boolean(),
     plot: Yup.boolean(),
@@ -30,15 +25,12 @@ const validationSchema = Yup.object().shape({
 });
 
 const initialValues = {
+  applicantType: "",
   applicantName: "",
-  phbNo: "",
-  membershipNo: "",
+  cnic: "",
   sonOf: "",
-  block: "",
-  phase: "",
-  area: "",
-  appliedBy: "",
   phoneNo: "",
+  address: "",
   fileCheckList: {
     originalFile: false,
     plot: false,
@@ -53,7 +45,19 @@ const initialValues = {
   remarks: "",
 };
 
-const NdcForm = ({ land, setLand ,setSearchValue}) => {
+const fileCheckListLabels = {
+  originalFile: "Original File",
+  plot: "Plot",
+  house: "House",
+  sellerCnic: "Seller CNIC",
+  buyerCnic: "Buyer CNIC",
+  legalPapers: "Legal Papers",
+  witnessCnic: "Witness CNIC",
+  comFee: "Commission Fee",
+  societyFundVoucher: "Society Fund Voucher",
+};
+
+const NdcForm = ({ land, setLand, setSearchValue, memberInfo }) => {
   const [loading, setLoading] = useState(false);
   return (
     <Formik
@@ -67,7 +71,7 @@ const NdcForm = ({ land, setLand ,setSearchValue}) => {
             .then((res) => {
               setLoading(false);
               setLand("");
-              setSearchValue("")
+              setSearchValue("");
             })
             .catch((err) => {
               console.log("🚀 ~ handleSearch ~ err:", err);
@@ -76,8 +80,43 @@ const NdcForm = ({ land, setLand ,setSearchValue}) => {
         }
       }}
     >
-      {({ values, handleChange, handleSubmit }) => (
+      {({ values, handleChange, handleSubmit, setFieldValue }) => (
         <Form onSubmit={handleSubmit} className="form-container">
+          <Row gutter={16}>
+            <Col span={12}>
+              <div className="form-field">
+                <label>Applicant Type</label>
+                <Radio.Group
+                  name="applicantType"
+                  onChange={(e) => {
+                    setFieldValue("applicantType", e.target.value);
+                    if (e.target.value === "self") {
+                      setFieldValue("applicantName", memberInfo.name);
+                      setFieldValue("cnic", memberInfo.cnic);
+                      setFieldValue("phoneNo", memberInfo.mobile);
+                      setFieldValue("address", memberInfo.address);
+                      setFieldValue("sonOf", memberInfo.sonOf);
+                    } else {
+                      setFieldValue("applicantName", "");
+                      setFieldValue("cnic", "");
+                      setFieldValue("address", "");
+                      setFieldValue("phoneNo", "");
+                      setFieldValue("sonOf", "");
+                    }
+                  }}
+                  value={values.applicantType}
+                >
+                  <Radio value="self">Self</Radio>
+                  <Radio value="dealer">Dealer</Radio>
+                </Radio.Group>
+                <ErrorMessage
+                  name="applicantType"
+                  component="div"
+                  className="error"
+                />
+              </div>
+            </Col>
+          </Row>
           <Row gutter={16}>
             <Col span={12}>
               <div className="form-field">
@@ -92,68 +131,13 @@ const NdcForm = ({ land, setLand ,setSearchValue}) => {
             </Col>
             <Col span={12}>
               <div className="form-field">
-                <label>PHB No</label>
-                <Field name="phbNo" as={Input} />
-                <ErrorMessage name="phbNo" component="div" className="error" />
+                <label>Cnic</label>
+                <Field name="cnic" as={Input} />
+                <ErrorMessage name="cnic" component="div" className="error" />
               </div>
             </Col>
           </Row>
-          <Row gutter={16}>
-            <Col span={12}>
-              <div className="form-field">
-                <label>Membership No</label>
-                <Field name="membershipNo" as={Input} />
-                <ErrorMessage
-                  name="membershipNo"
-                  component="div"
-                  className="error"
-                />
-              </div>
-            </Col>
-            <Col span={12}>
-              <div className="form-field">
-                <label>Son Of</label>
-                <Field name="sonOf" as={Input} />
-                <ErrorMessage name="sonOf" component="div" className="error" />
-              </div>
-            </Col>
-          </Row>
-          <Row gutter={16}>
-            <Col span={12}>
-              <div className="form-field">
-                <label>Block</label>
-                <Field name="block" as={Input} />
-                <ErrorMessage name="block" component="div" className="error" />
-              </div>
-            </Col>
-            <Col span={12}>
-              <div className="form-field">
-                <label>Phase</label>
-                <Field name="phase" as={Input} />
-                <ErrorMessage name="phase" component="div" className="error" />
-              </div>
-            </Col>
-          </Row>
-          <Row gutter={16}>
-            <Col span={12}>
-              <div className="form-field">
-                <label>Area</label>
-                <Field name="area" as={Input} />
-                <ErrorMessage name="area" component="div" className="error" />
-              </div>
-            </Col>
-            <Col span={12}>
-              <div className="form-field">
-                <label>Applied By</label>
-                <Field name="appliedBy" as={Input} />
-                <ErrorMessage
-                  name="appliedBy"
-                  component="div"
-                  className="error"
-                />
-              </div>
-            </Col>
-          </Row>
+
           <Row gutter={16}>
             <Col span={12}>
               <div className="form-field">
@@ -178,6 +162,26 @@ const NdcForm = ({ land, setLand ,setSearchValue}) => {
               </div>
             </Col>
           </Row>
+          <Row gutter={16}>
+            <Col span={12}>
+              <div className="form-field">
+                <label>Address</label>
+                <Field name="address" as={Input} />
+                <ErrorMessage
+                  name="address"
+                  component="div"
+                  className="error"
+                />
+              </div>
+            </Col>
+            <Col span={12}>
+              <div className="form-field">
+                <label>Son Of</label>
+                <Field name="sonOf" as={Input} />
+                <ErrorMessage name="sonOf" component="div" className="error" />
+              </div>
+            </Col>
+          </Row>
           <div className="form-field">
             {/* <label>File Check List</label> */}
             <Row gutter={16}>
@@ -188,7 +192,7 @@ const NdcForm = ({ land, setLand ,setSearchValue}) => {
                     checked={values.fileCheckList[key]}
                     onChange={handleChange}
                   >
-                    {key}
+                    {fileCheckListLabels[key]}
                   </Checkbox>
                 </Col>
               ))}

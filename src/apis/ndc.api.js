@@ -7,3 +7,7 @@ export const createNdc = (data) => {
 export const getAllNdcs = (params) => {
   return Http.get(`/ndc/all?${params}`);
 };
+
+export const getNdcById = (id) => {
+  return Http.get(`/ndc/${id}`);
+};

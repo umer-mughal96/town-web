@@ -1,6 +1,6 @@
 import { Card, Descriptions, Typography } from "antd";
 import { useEffect, useState } from "react";
-import { LandApi } from "../../../apis";
+import { LandApi, NdcApi } from "../../../apis";
 import "./styles.css";
 import {
   useHistory,
@@ -8,25 +8,28 @@ import {
 } from "react-router-dom/cjs/react-router-dom.min";
 import { ROUTES } from "../../../constants/route";
 import Tables from "../../../components/table";
+import MemberForm from "./Form";
 
 function ComDetail() {
   const [land, setLand] = useState("");
+  const [ndc, setNdc] = useState("");
   const [loading, setLoading] = useState(false);
   const [memberInfo, setMemberInfo] = useState("");
 
   const history = useHistory();
-  const { id: landId } = useParams();
+  const { id: ndcId } = useParams();
 
   const handleViewDetails = (record) => {
     history.push(ROUTES.COM.DETAIL.replace(":id", record.land.id));
   };
 
-  const fetchLandDetail = () => {
+  const fetchNdcDetail = () => {
     setLoading(true);
-    LandApi.getLandById(landId)
+    NdcApi.getNdcById(ndcId)
       .then((res) => {
-        setLand(res.land);
-        const currentOwner = res.land.histories.find(
+        setLand(res.ndc.land);
+        setNdc(res.ndc);
+        const currentOwner = res.ndc.land.histories.find(
           (history) => history.currentOwner == true
         );
         setMemberInfo(currentOwner);
@@ -40,10 +43,10 @@ function ComDetail() {
   };
 
   useEffect(() => {
-    if (landId) {
-      fetchLandDetail();
+    if (ndcId) {
+      fetchNdcDetail();
     }
-  }, [landId]);
+  }, [ndcId]);
 
   const bookingColumns = [
     {
@@ -192,6 +195,24 @@ function ComDetail() {
   return (
     <>
       <div className="tabled">
+        {ndc && memberInfo && (
+          <Card className="api-data-card">
+            <Descriptions title="Ndc Information" bordered>
+              <Descriptions.Item label="Applicant Type">
+                {ndc.applicantType}
+              </Descriptions.Item>
+              <Descriptions.Item label="Name">{ndc.applicantName}</Descriptions.Item>
+              <Descriptions.Item label="Cnic">{ndc.cnic}</Descriptions.Item>
+              <Descriptions.Item label="SonOf">{ndc.sonOf}</Descriptions.Item>
+              <Descriptions.Item label="Address">
+                {ndc.address}
+              </Descriptions.Item>
+              <Descriptions.Item label="Mobile">
+                {ndc.phoneNo}
+              </Descriptions.Item>
+            </Descriptions>
+          </Card>
+        )}
         {land && memberInfo && (
           <Card className="api-data-card">
             <Descriptions title="Member Information" bordered>
@@ -340,6 +361,8 @@ function ComDetail() {
             pagination={false}
           />
         )}
+
+       <MemberForm/>
       </div>
     </>
   );
