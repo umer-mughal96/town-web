@@ -1,59 +1,74 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import Webcam from "react-webcam";
 import { Button, Row, Col } from "antd";
+import "./style.css"
 
-const VideoCapture = () => {
+const VideoCapture = ({
+  photos,
+  recordedChunks,
+  setRecordedChunks,
+  setPhotos,
+  setVideo,
+}) => {
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const webcamRef = useRef(null);
   const mediaRecorderRef = useRef(null);
-  const [capturing, setCapturing] = useState(false);
-  const [recordedChunks, setRecordedChunks] = useState([]);
-  const [photos, setPhotos] = useState([]);
-  const [cameraOn, setCameraOn] = useState(false);
-  
 
-  const handleStartCaptureClick = () => {
-    setCapturing(true);
-    mediaRecorderRef.current = new MediaRecorder(webcamRef.current.stream, {
-      mimeType: "video/webm",
-    });
-    mediaRecorderRef.current.addEventListener(
-      "dataavailable",
-      handleDataAvailable
-    );
+  const handleOpenCamera = () => {
+    setIsCameraOpen(true);
+  };
+
+  const handleCloseCamera = () => {
+    setIsCameraOpen(false);
+  };
+
+  const handleStartRecording = useCallback(() => {
+    setIsRecording(true);
+    const stream = webcamRef.current.stream;
+    const options = { mimeType: "video/webm; codecs=vp9" };
+    mediaRecorderRef.current = new MediaRecorder(stream, options);
+
+    mediaRecorderRef.current.ondataavailable = handleDataAvailable;
     mediaRecorderRef.current.start();
-  };
+  }, [webcamRef, mediaRecorderRef]);
 
-  const handleStopCaptureClick = () => {
+  const handleDataAvailable = useCallback(
+    ({ data }) => {
+      if (data.size > 0) {
+        setRecordedChunks((prev) => prev.concat(data));
+      }
+    },
+    [setRecordedChunks]
+  );
+
+  const handleStopRecording = useCallback(() => {
     mediaRecorderRef.current.stop();
-    setCapturing(false);
-  };
+    setIsRecording(false);
+  }, [mediaRecorderRef]);
 
-  const handleDataAvailable = ({ data }) => {
-    if (data.size > 0) {
-      setRecordedChunks((prev) => prev.concat(data));
-    }
-  };
-
-  const handleSaveVideo = () => {
+  const handleSaveRecording = useCallback(() => {
     if (recordedChunks.length) {
       const blob = new Blob(recordedChunks, {
         type: "video/webm",
       });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      document.body.appendChild(a);
-      a.style = "display: none";
-      a.href = url;
-      a.download = "recorded_video.webm";
-      a.click();
-      window.URL.revokeObjectURL(url);
-      setRecordedChunks([]);
+      const file = new File([blob], "recorded-video.webm", {
+        type: "video/webm",
+      });
+      setVideo(file);
+      // You can process the file here (e.g., upload it to a server)
     }
-  };
-
+  }, [recordedChunks]);
   const handleCapturePhoto = () => {
     const imageSrc = webcamRef.current.getScreenshot();
-    setPhotos((prev) => [...prev, imageSrc]);
+    fetch(imageSrc)
+      .then((res) => res.blob())
+      .then((blob) => {
+        const file = new File([blob], Date.now() + ".png", {
+          type: "image/png",
+        });
+        setPhotos((prev) => [...prev, file]);
+      });
   };
 
   const handleSavePhotos = () => {
@@ -64,58 +79,47 @@ const VideoCapture = () => {
       a.click();
     });
   };
-
   return (
     <div>
-      <Row gutter={16}>
-        <Col span={24}>
-          <Webcam
-            audio={true}
-            ref={webcamRef}
-            screenshotFormat="image/png"
-            width="100%"
-          />
-        </Col>
-      </Row>
-      <Row gutter={16} style={{ marginTop: "20px" }}>
-        <Col span={8}>
-          {capturing ? (
-            <Button onClick={handleStopCaptureClick} danger>
-              Stop Capture
-            </Button>
-          ) : (
-            <Button onClick={handleStartCaptureClick} type="primary">
-              Start Capture
-            </Button>
-          )}
-        </Col>
-        <Col span={8}>
-          <Button onClick={handleSaveVideo} disabled={!recordedChunks.length}>
-            Save Video
-          </Button>
-        </Col>
-        <Col span={8}>
-          <Button onClick={handleCapturePhoto} type="primary">
-            Capture Photo
-          </Button>
-        </Col>
-      </Row>
-      <Row gutter={16} style={{ marginTop: "20px" }}>
-        <Col span={24}>
-          <Button onClick={handleSavePhotos} disabled={!photos.length}>
-            Save Photos
-          </Button>
-        </Col>
-      </Row>
-      <Row gutter={16} style={{ marginTop: "20px" }}>
-        {photos.map((photo, index) => (
-          <Col span={6} key={index}>
-            <img src={photo} alt={`Photo ${index + 1}`} width="100%" />
-          </Col>
-        ))}
-      </Row>
+      <div>
+        {!isCameraOpen ? (
+          <Button onClick={handleOpenCamera}>Open Camera</Button>
+        ) : (
+          <Row style={{ marginTop: "20px" }}>
+            <Col span={12}>
+              <Webcam audio={false} ref={webcamRef} />
+              <div>
+                {!isRecording ? (
+                  <Button className="camera-btn" onClick={handleStartRecording}>
+                    Start Recording
+                  </Button>
+                ) : (
+                  <Button className="camera-btn" onClick={handleStopRecording}>Stop Recording</Button>
+                )}
+                <Button className="camera-btn" onClick={handleSaveRecording} disabled={isRecording}>
+                  Save Recording
+                </Button>
+                <Button className="camera-btn" onClick={handleCloseCamera}>Close Camera</Button>
+                <Button className="camera-btn" onClick={handleCapturePhoto} type="primary">
+                  Capture Photo
+                </Button>
+              </div>
+            </Col>
+            <Col span={12}>
+              {photos.map((photo, index) => (
+                <img
+                  src={URL.createObjectURL(photo)}
+                  alt={`Photo ${index + 1}`}
+                  width="20%"
+                  style={{marginRight: "12px",marginTop: "12px"}}
+                />
+              ))}
+            </Col>
+          </Row>
+        )}
+      </div>
     </div>
   );
 };
 
-export default VideoCapture;
+export default React.memo(VideoCapture);

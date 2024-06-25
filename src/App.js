@@ -24,6 +24,7 @@ import { ROUTES } from "./constants/route";
 import { useEffect, useState } from "react";
 import ComDetail from "./pages/Com/Detail";
 import { message } from "antd";
+import CreateNewNdc from "./pages/Com/New";
 
 function App() {
   const user = useSelector(getAccount);
@@ -78,11 +79,12 @@ function App() {
           ) : (
             <Main>
               <Route exact path="/dashboard" component={Home} />
-              <Route exact path="/com" component={Com} />
+              <Route exact path={ROUTES.COM.LIST} component={Com} />
               <Route exact path="/billing" component={Billing} />
               <Route exact path="/rtl" component={Rtl} />
               <Route exact path="/profile" component={Profile} />
               <Route exact path={ROUTES.COM.DETAIL} component={ComDetail} />
+              <Route exact path={ROUTES.COM.NEW} component={CreateNewNdc} />
               <Route
                 render={() => <Redirect to={{ pathname: "/dashboard" }} />}
               />

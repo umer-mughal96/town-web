@@ -1,6 +1,5 @@
 import React from "react";
-import { Table, Button, Typography, Pagination } from "antd";
-import { EyeFilled } from "@ant-design/icons";
+import { Table, Typography, Pagination, Button } from "antd";
 import "./styles.css";
 const { Title } = Typography;
 const Tables = ({
@@ -13,21 +12,24 @@ const Tables = ({
   loading,
   title,
   pagination = false,
+  action,
 }) => {
   // Add a detail view icon to each row
-  const enhancedColumns = [
-    ...columns,
-  ];
+  const enhancedColumns = [...columns];
 
   return (
     <div className="table">
-      {title && <Title level={4}>{title}</Title>}
+      <div className="table-header">
+        {title && <Title level={4}>{title}</Title>}
+        {action && <Button onClick={action}>Create New</Button>}{" "}
+      </div>
       <Table
         columns={enhancedColumns}
         dataSource={data}
         rowKey="id"
         pagination={false}
         loading={loading}
+        className="custom-table"
       />
       {pagination && (
         <Pagination

@@ -5,6 +5,9 @@ import { Input, Button, Upload, Row, Col, Card } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import "./styles.css"; // Create this file for custom styles
 import VideoCapture from "../../../components/ndc/recording";
+import { MembersApi } from "../../../apis";
+import { ROUTES } from "../../../constants/route";
+import { useHistory } from "react-router-dom/cjs/react-router-dom.min";
 
 const validationSchema = Yup.object().shape({
   members: Yup.array().of(
@@ -13,6 +16,16 @@ const validationSchema = Yup.object().shape({
       cnic: Yup.string().required("CNIC is required"),
     })
   ),
+  buyerWitness: Yup.object().shape({
+    name: Yup.string().required("Name is required"),
+    cnic: Yup.string().required("CNIC is required"),
+    sonOf: Yup.string().required("Son Of is required"),
+  }),
+  sellerWitness: Yup.object().shape({
+    name: Yup.string().required("Name is required"),
+    cnic: Yup.string().required("CNIC is required"),
+    sonOf: Yup.string().required("Son Of is required"),
+  }),
 });
 
 const initialValues = {
@@ -37,8 +50,12 @@ const initialValues = {
   },
 };
 
-const MemberForm = () => {
+const MemberForm = ({ id }) => {
   const [loading, setLoading] = useState(false);
+  const [recordedChunks, setRecordedChunks] = React.useState([]);
+  const [photos, setPhotos] = useState([]);
+  const history = useHistory();
+  const [video, setVideo] = useState();
 
   const handleUpload = (file, setFieldValue, fieldName) => {
     setFieldValue(fieldName, file);
@@ -51,9 +68,44 @@ const MemberForm = () => {
       validationSchema={validationSchema}
       onSubmit={(values) => {
         setLoading(true);
-        console.log(values);
-        // Here you can handle the form submission and upload logic
-        setLoading(false);
+        const formData = new FormData();
+        Object.keys(values).forEach((key) => {
+          if (key === "members") {
+            values.members.forEach((member, index) => {
+              Object.keys(member).forEach((memberKey) => {
+                formData.append(
+                  `members[${index}][${memberKey}]`,
+                  member[memberKey]
+                );
+              });
+            });
+          } else if (key === "buyerWitness") {
+            Object.keys(values.buyerWitness).forEach((key, index) => {
+              formData.append(`buyerWitness[${key}]`, values.buyerWitness[key]);
+            });
+          } else if (key === "sellerWitness") {
+            Object.keys(values.sellerWitness).forEach((key, index) => {
+              formData.append(
+                `sellerWitness[${key}]`,
+                values.sellerWitness[key]
+              );
+            });
+          }
+        });
+        photos.forEach((photo, index) => {
+          formData.append(`photos[${index}]`, photo);
+        });
+
+        formData.append(`videos[0]`, video);
+        formData.append("ndc", id);
+        MembersApi.createMembers(formData)
+          .then((res) => {
+            setLoading(false);
+            history.push(ROUTES.COM.LIST);
+          })
+          .catch((err) => {
+            setLoading(false);
+          });
       }}
     >
       {({ values, setFieldValue }) => (
@@ -445,7 +497,13 @@ const MemberForm = () => {
               </Col>
             </Row>
           </div>
-          <VideoCapture />
+          <VideoCapture
+            photos={photos}
+            setPhotos={setPhotos}
+            setRecordedChunks={setRecordedChunks}
+            recordedChunks={recordedChunks}
+            setVideo={setVideo}
+          />
           <div className="submit-btn">
             <Button
               type="primary"

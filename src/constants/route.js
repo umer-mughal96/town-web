@@ -8,8 +8,9 @@ export const ROUTES = {
   },
   DASHBOARD: "/dashboard",
   COM: {
-    DETAIL: "/com/:id",
-    // NEW: "/artists/new",
+    DETAIL: "/com/:id/detail",
+    NEW: "/com/new",
+    LIST: "/com",
     // EDIT: "/artists/:id/edit",
     // DETAIL: "/artists/:id/detail",
     // NEW_GALLERY: "/artists/:artistId/gallery/new",

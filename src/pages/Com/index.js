@@ -78,6 +78,10 @@ function Com() {
     history.push(ROUTES.COM.DETAIL.replace(":id", record.id));
   };
 
+  const handleCreateNew = () => {
+    history.push(ROUTES.COM.NEW);
+  };
+
   const fetchNdcs = () => {
     const optionsString = encodeURIComponent(JSON.stringify(params.options));
     const queryString = encodeURIComponent(JSON.stringify(params.query));
@@ -118,13 +122,19 @@ function Com() {
       render: (date) => date.substring(0, 10),
     },
     {
+      title: "Due Date",
+      dataIndex: "dueDate",
+      key: "dueDate",
+      render: (date) => date?.substring(0, 10),
+    },
+    {
       title: "Status",
       dataIndex: "status",
       key: "status",
     },
     {
-      title: "Details",
-      key: "details",
+      title: "Edit",
+      key: "edit",
       render: (text, record) => (
         <EditSvg onClick={() => handleViewDetails(record)} />
       ),
@@ -134,123 +144,19 @@ function Com() {
   return (
     <>
       <div className="tabled">
-        <Tabs defaultActiveKey="1" className="custom-tabs">
-          <TabPane tab="NDC" key="1">
-            <Title level={2}>Create New NDC</Title>
-            <div className="search-box">
-              <Row gutter={16}>
-                <Col span={12}>
-                  <Input
-                    value={searchValue}
-                    onChange={(e) => setSearchValue(e.target.value)}
-                    placeholder="Enter membership no"
-                  />
-                </Col>
-                <Col span={12}>
-                  <Button
-                    type="primary"
-                    onClick={handleSearch}
-                    disabled={loading}
-                    loading={loading}
-                  >
-                    Search
-                  </Button>
-                </Col>
-              </Row>
-            </div>
-            <Row gutter={16}>
-              <Col span={12}>
-                <div className="form-field">
-                  {/* <Field name="applicantName" as={Input} /> */}
-                  {/* <ErrorMessage
-                  name="applicantName"
-                  component="div"
-                  className="error"
-                /> */}
-                </div>
-              </Col>
-            </Row>
-            {land && memberInfo && (
-              <Card className="api-data-card">
-                <Descriptions title="Member Information" bordered>
-                  <Descriptions.Item label="Registration No">
-                    {land.registrationNo}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Cnic">
-                    {memberInfo.cnic}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Member Name">
-                    {memberInfo.name}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="SonOf">
-                    {memberInfo.sonOf}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Address">
-                    {memberInfo.address}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Mobile">
-                    {memberInfo.mobile}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-            )}
-            {land && (
-              <Card className="api-data-card">
-                <Descriptions title="Plot Information" bordered>
-                  <Descriptions.Item label="Block Name">
-                    {land.blockName}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Type">
-                    {land.type}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Dimension">
-                    {land.dimension}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Plot No">
-                    {land.plotNo}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="House No">
-                    {land.houseNo}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Street">
-                    {land.street}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Category & Size">
-                    {land.categoryAndSize}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Payment Code">
-                    {land.paymentCode}
-                  </Descriptions.Item>
-                  <Descriptions.Item label="Booking Date">
-                    {land.bookingDate}
-                  </Descriptions.Item>
-                </Descriptions>
-              </Card>
-            )}
-            {land && (
-              <FormComponent
-                land={land}
-                setLand={setLand}
-                setSearchValue={setSearchValue}
-                memberInfo={memberInfo}
-              />
-            )}
-          </TabPane>
-          <TabPane tab="COM" key="2">
-            <Tables
-              columns={columns}
-              data={ndcs}
-              // onViewDetails={handleViewDetails}
-              handleTableChange={handleTableChange}
-              total={pagination.total}
-              loading={loading}
-              current={pagination.current}
-              pageSize={pagination.pageSize}
-              title={"NDCS"}
-              pagination={true}
-            />
-          </TabPane>
-        </Tabs>
+        <Tables
+          columns={columns}
+          data={ndcs}
+          // onViewDetails={handleViewDetails}
+          handleTableChange={handleTableChange}
+          total={pagination.total}
+          loading={loading}
+          current={pagination.current}
+          pageSize={pagination.pageSize}
+          title={"NDCS"}
+          pagination={true}
+          action={handleCreateNew}
+        />
       </div>
     </>
   );

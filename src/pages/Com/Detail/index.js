@@ -201,7 +201,9 @@ function ComDetail() {
               <Descriptions.Item label="Applicant Type">
                 {ndc.applicantType}
               </Descriptions.Item>
-              <Descriptions.Item label="Name">{ndc.applicantName}</Descriptions.Item>
+              <Descriptions.Item label="Name">
+                {ndc.applicantName}
+              </Descriptions.Item>
               <Descriptions.Item label="Cnic">{ndc.cnic}</Descriptions.Item>
               <Descriptions.Item label="SonOf">{ndc.sonOf}</Descriptions.Item>
               <Descriptions.Item label="Address">
@@ -362,7 +364,7 @@ function ComDetail() {
           />
         )}
 
-       <MemberForm/>
+        <MemberForm id={ndc.id} />
       </div>
     </>
   );

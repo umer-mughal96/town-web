@@ -5,3 +5,13 @@
   text-align: center !important;
   margin-top: 28px !important;
 }
+
+
+.custom-table .ant-table-cell{
+  text-align: center;
+}
+
+.table-header{
+  display: flex;
+  justify-content: space-between;
+}

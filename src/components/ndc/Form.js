@@ -7,20 +7,25 @@ import { NdcApi } from "../../apis";
 
 const validationSchema = Yup.object().shape({
   applicantType: Yup.string().required("Please select Applicant Type"),
+  fees: Yup.string().required("Please select Fee Type"),
   cnic: Yup.string().required("Please select Applicant Type"),
   applicantName: Yup.string().required("Applicant Name is required"),
   sonOf: Yup.string().required("Son Of is required"),
   phoneNo: Yup.string().required("Phone No is required"),
   fileCheckList: Yup.object().shape({
-    originalFile: Yup.boolean(),
+    originalFile: Yup.boolean().required("Applicant Name is required"),
     plot: Yup.boolean(),
     house: Yup.boolean(),
-    sellerCnic: Yup.boolean(),
-    buyerCnic: Yup.boolean(),
-    legalPapers: Yup.boolean(),
-    witnessCnic: Yup.boolean(),
-    comFee: Yup.boolean(),
-    societyFundVoucher: Yup.boolean(),
+    sellerCnic: Yup.boolean().required("Seller cnic is required"),
+    buyerCnic: Yup.boolean().required("Buyer cnic is required"),
+    legalPapers: Yup.boolean().required("Legal papers is required"),
+    witnessCnic: Yup.boolean().required("Witness cnic  is required"),
+    comFee: Yup.boolean().required("comFee is required"),
+    societyFundVoucher: Yup.boolean().required("Voucher is required"),
+    dealerCninc: Yup.boolean(),
+    residentialPlot: Yup.boolean(),
+    commercialBuilding: Yup.boolean(),
+    commercialPlot: Yup.boolean(),
   }),
 });
 
@@ -41,6 +46,10 @@ const initialValues = {
     witnessCnic: false,
     comFee: false,
     societyFundVoucher: false,
+    dealerCninc: false,
+    residentialPlot: false,
+    commercialBuilding: false,
+    commercialPlot: false,
   },
   remarks: "",
 };
@@ -53,8 +62,12 @@ const fileCheckListLabels = {
   buyerCnic: "Buyer CNIC",
   legalPapers: "Legal Papers",
   witnessCnic: "Witness CNIC",
-  comFee: "Commission Fee",
+  comFee: "COM Fee",
   societyFundVoucher: "Society Fund Voucher",
+  dealerCninc: "Dealer Cnin",
+  residentialPlot: "Residential Plot",
+  commercialBuilding: "Commercial Building",
+  commercialPlot: "Commercial Plot",
 };
 
 const NdcForm = ({ land, setLand, setSearchValue, memberInfo }) => {
@@ -116,6 +129,22 @@ const NdcForm = ({ land, setLand, setSearchValue, memberInfo }) => {
                 />
               </div>
             </Col>
+            <Col span={12}>
+              <div className="form-field">
+                <label>Fees</label>
+                <Radio.Group
+                  name="fees"
+                  onChange={(e) => {
+                    setFieldValue("fees", e.target.value);
+                  }}
+                  value={values.fees}
+                >
+                  <Radio value="urgent">Urgent</Radio>
+                  <Radio value="normal">Normal</Radio>
+                </Radio.Group>
+                <ErrorMessage name="fees" component="div" className="error" />
+              </div>
+            </Col>
           </Row>
           <Row gutter={16}>
             <Col span={12}>
@@ -131,13 +160,33 @@ const NdcForm = ({ land, setLand, setSearchValue, memberInfo }) => {
             </Col>
             <Col span={12}>
               <div className="form-field">
+                <label>Son Of</label>
+                <Field name="sonOf" as={Input} />
+                <ErrorMessage name="sonOf" component="div" className="error" />
+              </div>
+            </Col>
+          </Row>
+
+          <Row gutter={16}>
+            <Col span={12}>
+              <div className="form-field">
                 <label>Cnic</label>
                 <Field name="cnic" as={Input} />
                 <ErrorMessage name="cnic" component="div" className="error" />
               </div>
             </Col>
+            <Col span={12}>
+              <div className="form-field">
+                <label>Address</label>
+                <Field name="address" as={Input} />
+                <ErrorMessage
+                  name="address"
+                  component="div"
+                  className="error"
+                />
+              </div>
+            </Col>
           </Row>
-
           <Row gutter={16}>
             <Col span={12}>
               <div className="form-field">
@@ -159,26 +208,6 @@ const NdcForm = ({ land, setLand, setSearchValue, memberInfo }) => {
                   component="div"
                   className="error"
                 />
-              </div>
-            </Col>
-          </Row>
-          <Row gutter={16}>
-            <Col span={12}>
-              <div className="form-field">
-                <label>Address</label>
-                <Field name="address" as={Input} />
-                <ErrorMessage
-                  name="address"
-                  component="div"
-                  className="error"
-                />
-              </div>
-            </Col>
-            <Col span={12}>
-              <div className="form-field">
-                <label>Son Of</label>
-                <Field name="sonOf" as={Input} />
-                <ErrorMessage name="sonOf" component="div" className="error" />
               </div>
             </Col>
           </Row>
