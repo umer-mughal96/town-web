@@ -11,3 +11,7 @@ export const getAllNdcs = (params) => {
 export const getNdcById = (id) => {
   return Http.get(`/ndc/${id}`);
 };
+
+export const updateNdc = (id, data) => {
+  return Http.patch(`/ndc/${id}`, data);
+};
