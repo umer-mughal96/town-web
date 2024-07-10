@@ -9,18 +9,26 @@ import {
 import { ROUTES } from "../../../constants/route";
 import Tables from "../../../components/table";
 import MemberForm from "./Form";
+import { getAccount } from "../../../store/selectors/auth.selector";
+import { useSelector } from "react-redux";
 
 function ComDetail() {
   const [land, setLand] = useState("");
   const [ndc, setNdc] = useState("");
   const [loading, setLoading] = useState(false);
   const [memberInfo, setMemberInfo] = useState("");
-
+  const user = useSelector((state) => state.authReducer.user);
   const history = useHistory();
   const { id: ndcId } = useParams();
 
-  const handleViewDetails = (record) => {
-    history.push(ROUTES.COM.DETAIL.replace(":id", record.land.id));
+  const handleAction = (status) => {
+    NdcApi.updateNdc(ndc.id, { status })
+      .then((res) => {
+        history.push(ROUTES.COM.LIST);
+      })
+      .catch((err) => {
+        console.log("🚀 ~ handleVerify ~ err:", err);
+      });
   };
 
   const fetchNdcDetail = () => {
@@ -382,19 +390,17 @@ function ComDetail() {
                 <Descriptions.Item label="Phone No">
                   {member.phoneNo}
                 </Descriptions.Item>
-                <Descriptions.Item label="Photos">
-                  <img
-                    src={`http://localhost:5000/uploads${member.cnicUpload.path}`}
-                    alt="avatar"
-                    style={{ width: "10%", marginRight: "10px" }}
-                  />
-                  <img
-                    src={`http://localhost:5000/uploads${member.photoUpload.path}`}
-                    alt="avatar"
-                    style={{ width: "10%" }}
-                  />
-                </Descriptions.Item>
               </Descriptions>
+              <img
+                src={`http://localhost:5000/uploads${member.cnicUpload.path}`}
+                alt="avatar"
+                style={{ width: "10%", marginRight: "10px" }}
+              />
+              <img
+                src={`http://localhost:5000/uploads${member.photoUpload.path}`}
+                alt="avatar"
+                style={{ width: "10%" }}
+              />
             </Card>
           );
         })}
@@ -417,19 +423,17 @@ function ComDetail() {
               <Descriptions.Item label="Phone No">
                 {ndc?.member?.buyerWitness.phoneNo}
               </Descriptions.Item>
-              <Descriptions.Item label="Photos">
-                <img
-                  src={`http://localhost:5000${ndc?.member?.buyerWitness.cnicUpload.path}`}
-                  alt="avatar"
-                  style={{ width: "10%", marginRight: "10px" }}
-                />
-                <img
-                  src={`http://localhost:5000${ndc?.member?.buyerWitness.photoUpload.path}`}
-                  alt="avatar"
-                  style={{ width: "10%" }}
-                />
-              </Descriptions.Item>
             </Descriptions>
+            <img
+              src={`http://localhost:5000${ndc?.member?.buyerWitness.cnicUpload.path}`}
+              alt="avatar"
+              style={{ width: "10%", marginRight: "10px" }}
+            />
+            <img
+              src={`http://localhost:5000${ndc?.member?.buyerWitness.photoUpload.path}`}
+              alt="avatar"
+              style={{ width: "10%" }}
+            />
           </Card>
         )}
 
@@ -451,19 +455,17 @@ function ComDetail() {
               <Descriptions.Item label="Phone No">
                 {ndc?.member?.sellerWitness.phoneNo}
               </Descriptions.Item>
-              <Descriptions.Item label="Photos">
-                <img
-                  src={`http://localhost:5000${ndc?.member?.sellerWitness.cnicUpload.path}`}
-                  alt="avatar"
-                  style={{ width: "10%", marginRight: "10px" }}
-                />
-                <img
-                  src={`http://localhost:5000${ndc?.member?.sellerWitness.photoUpload.path}`}
-                  alt="avatar"
-                  style={{ width: "10%" }}
-                />
-              </Descriptions.Item>
             </Descriptions>
+            <img
+              src={`http://localhost:5000${ndc?.member?.sellerWitness.cnicUpload.path}`}
+              alt="avatar"
+              style={{ width: "10%", marginRight: "10px" }}
+            />
+            <img
+              src={`http://localhost:5000${ndc?.member?.sellerWitness.photoUpload.path}`}
+              alt="avatar"
+              style={{ width: "10%" }}
+            />
           </Card>
         )}
         <div style={{ display: "flex" }}>
@@ -486,12 +488,20 @@ function ComDetail() {
           ))}
         </div>
         <div className="btns-actions">
-          {ndc.status == "processing" && (
-            <Button style={{ marginRight: "10px" }} type="primary">
+          {ndc.status == "processing" && user.role == "gm" && (
+            <Button
+              onClick={() => handleAction("verified")}
+              style={{ marginRight: "10px" }}
+              type="primary"
+            >
               Verify
             </Button>
           )}
-          {ndc.status == "verified" && <Button type="primary">Approve</Button>}
+          {ndc.status == "verified" && user.role == "admin" && (
+            <Button onClick={() => handleAction("approved")} type="primary">
+              Approve
+            </Button>
+          )}
         </div>
       </div>
     </>

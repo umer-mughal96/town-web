@@ -143,7 +143,7 @@ const SignIn = () => {
           setLoading(false);
         }
 
-        history.push(ROUTES.DASHBOARD);
+        history.push(ROUTES.COM);
       })
       .catch((err) => {
         console.log("🚀 ~ SignIn ~ onFinish ~ err:", err);
