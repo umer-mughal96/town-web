@@ -74,6 +74,10 @@ function Com() {
     });
   };
 
+  const handleViewEdit = (record) => {
+    history.push(ROUTES.COM.EDIT.replace(":id", record.id));
+  };
+
   const handleViewDetails = (record) => {
     history.push(ROUTES.COM.DETAIL.replace(":id", record.id));
   };
@@ -135,6 +139,13 @@ function Com() {
     {
       title: "Edit",
       key: "edit",
+      render: (text, record) => (
+        <EditSvg onClick={() => handleViewEdit(record)} />
+      ),
+    },
+    {
+      title: "Detail",
+      key: "detail",
       render: (text, record) => (
         <EditSvg onClick={() => handleViewDetails(record)} />
       ),

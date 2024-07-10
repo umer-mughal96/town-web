@@ -1,4 +1,4 @@
-import { Card, Descriptions, Typography } from "antd";
+import { Button, Card, Descriptions, Typography } from "antd";
 import { useEffect, useState } from "react";
 import { LandApi, NdcApi } from "../../../apis";
 import "./styles.css";
@@ -363,8 +363,136 @@ function ComDetail() {
             pagination={false}
           />
         )}
+        {ndc?.member?.members?.map((member, index) => {
+          return (
+            <Card className="api-data-card">
+              <Descriptions title={`Member ${index + 1}`} bordered>
+                <Descriptions.Item label="Name">
+                  {member.netPrice}
+                </Descriptions.Item>
+                <Descriptions.Item label="Son Of">
+                  {member.sonOf}
+                </Descriptions.Item>
+                <Descriptions.Item label="Cnic">
+                  {member.cnic}
+                </Descriptions.Item>
+                <Descriptions.Item label="Address">
+                  {member.address}
+                </Descriptions.Item>
+                <Descriptions.Item label="Phone No">
+                  {member.phoneNo}
+                </Descriptions.Item>
+                <Descriptions.Item label="Photos">
+                  <img
+                    src={`http://localhost:5000/uploads${member.cnicUpload.path}`}
+                    alt="avatar"
+                    style={{ width: "10%", marginRight: "10px" }}
+                  />
+                  <img
+                    src={`http://localhost:5000/uploads${member.photoUpload.path}`}
+                    alt="avatar"
+                    style={{ width: "10%" }}
+                  />
+                </Descriptions.Item>
+              </Descriptions>
+            </Card>
+          );
+        })}
 
-        <MemberForm id={ndc.id} />
+        {ndc?.member?.buyerWitness && (
+          <Card className="api-data-card">
+            <Descriptions title="Buyer Witness" bordered>
+              <Descriptions.Item label="Name">
+                {ndc?.member?.buyerWitness.name}
+              </Descriptions.Item>
+              <Descriptions.Item label="Son Of">
+                {ndc?.member?.buyerWitness.sonOf}
+              </Descriptions.Item>
+              <Descriptions.Item label="Cnic">
+                {ndc?.member?.buyerWitness.cnic}
+              </Descriptions.Item>
+              <Descriptions.Item label="Address">
+                {ndc?.member?.buyerWitness.address}
+              </Descriptions.Item>
+              <Descriptions.Item label="Phone No">
+                {ndc?.member?.buyerWitness.phoneNo}
+              </Descriptions.Item>
+              <Descriptions.Item label="Photos">
+                <img
+                  src={`http://localhost:5000${ndc?.member?.buyerWitness.cnicUpload.path}`}
+                  alt="avatar"
+                  style={{ width: "10%", marginRight: "10px" }}
+                />
+                <img
+                  src={`http://localhost:5000${ndc?.member?.buyerWitness.photoUpload.path}`}
+                  alt="avatar"
+                  style={{ width: "10%" }}
+                />
+              </Descriptions.Item>
+            </Descriptions>
+          </Card>
+        )}
+
+        {ndc?.member?.sellerWitness && (
+          <Card className="api-data-card">
+            <Descriptions title="Seller Witness" bordered>
+              <Descriptions.Item label="Name">
+                {ndc?.member?.sellerWitness.name}
+              </Descriptions.Item>
+              <Descriptions.Item label="Son Of">
+                {ndc?.member?.sellerWitness.sonOf}
+              </Descriptions.Item>
+              <Descriptions.Item label="Cnic">
+                {ndc?.member?.sellerWitness.cnic}
+              </Descriptions.Item>
+              <Descriptions.Item label="Address">
+                {ndc?.member?.sellerWitness.address}
+              </Descriptions.Item>
+              <Descriptions.Item label="Phone No">
+                {ndc?.member?.sellerWitness.phoneNo}
+              </Descriptions.Item>
+              <Descriptions.Item label="Photos">
+                <img
+                  src={`http://localhost:5000${ndc?.member?.sellerWitness.cnicUpload.path}`}
+                  alt="avatar"
+                  style={{ width: "10%", marginRight: "10px" }}
+                />
+                <img
+                  src={`http://localhost:5000${ndc?.member?.sellerWitness.photoUpload.path}`}
+                  alt="avatar"
+                  style={{ width: "10%" }}
+                />
+              </Descriptions.Item>
+            </Descriptions>
+          </Card>
+        )}
+        <div style={{ display: "flex" }}>
+          {ndc?.member && (
+            <video
+              src={`http://localhost:5000${ndc?.member?.video.path}`}
+              width="750"
+              height="500"
+              controls
+            />
+          )}
+          {ndc?.member?.photos.map((photo, index) => (
+            <img
+              src={`http://localhost:5000${photo.path}`}
+              alt={`Photo ${index + 1}`}
+              width="10%"
+              height="10%"
+              style={{ marginRight: "12px", marginTop: "12px" }}
+            />
+          ))}
+        </div>
+        <div className="btns-actions">
+          {ndc.status == "processing" && (
+            <Button style={{ marginRight: "10px" }} type="primary">
+              Verify
+            </Button>
+          )}
+          {ndc.status == "verified" && <Button type="primary">Approve</Button>}
+        </div>
       </div>
     </>
   );

@@ -22,9 +22,10 @@ import {
 } from "react-router-dom/cjs/react-router-dom.min";
 import { ROUTES } from "./constants/route";
 import { useEffect, useState } from "react";
-import ComDetail from "./pages/Com/Detail";
+import ComEdit from "./pages/Com/Edit";
 import { message } from "antd";
 import CreateNewNdc from "./pages/Com/New";
+import ComDetail from "./pages/Com/Detail";
 
 function App() {
   const user = useSelector(getAccount);
@@ -83,6 +84,7 @@ function App() {
               <Route exact path="/billing" component={Billing} />
               <Route exact path="/rtl" component={Rtl} />
               <Route exact path="/profile" component={Profile} />
+              <Route exact path={ROUTES.COM.EDIT} component={ComEdit} />
               <Route exact path={ROUTES.COM.DETAIL} component={ComDetail} />
               <Route exact path={ROUTES.COM.NEW} component={CreateNewNdc} />
               <Route

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Formik, Form, Field, FieldArray, ErrorMessage } from "formik";
 import * as Yup from "yup";
 import { Input, Button, Upload, Row, Col, Card } from "antd";
@@ -28,84 +28,128 @@ const validationSchema = Yup.object().shape({
   }),
 });
 
-const initialValues = {
-  members: [],
-  buyerWitness: {
-    name: "",
-    cnic: "",
-    address: "",
-    sonOf: "",
-    phoneNo: "",
-    cnicUpload: null,
-    photoUpload: null,
-  },
-  sellerWitness: {
-    name: "",
-    cnic: "",
-    address: "",
-    sonOf: "",
-    phoneNo: "",
-    cnicUpload: null,
-    photoUpload: null,
-  },
-};
+// const initialValues = {
+//   members: [],
+//   buyerWitness: {
+//     name: "",
+//     cnic: "",
+//     address: "",
+//     sonOf: "",
+//     phoneNo: "",
+//     cnicUpload: null,
+//     photoUpload: null,
+//   },
+//   sellerWitness: {
+//     name: "",
+//     cnic: "",
+//     address: "",
+//     sonOf: "",
+//     phoneNo: "",
+//     cnicUpload: null,
+//     photoUpload: null,
+//   },
+// };
 
-const MemberForm = ({ id }) => {
+const MemberForm = ({ id, ndc }) => {
   const [loading, setLoading] = useState(false);
   const [recordedChunks, setRecordedChunks] = React.useState([]);
   const [photos, setPhotos] = useState([]);
   const history = useHistory();
   const [video, setVideo] = useState();
+  const [initialValues, setInitialValues] = useState({
+    members: [],
+    buyerWitness: {
+      name: "",
+      cnic: "",
+      address: "",
+      sonOf: "",
+      phoneNo: "",
+      cnicUpload: null,
+      photoUpload: null,
+    },
+    sellerWitness: {
+      name: "",
+      cnic: "",
+      address: "",
+      sonOf: "",
+      phoneNo: "",
+      cnicUpload: null,
+      photoUpload: null,
+    },
+  });
 
   const handleUpload = (file, setFieldValue, fieldName) => {
     setFieldValue(fieldName, file);
     return false; // Prevent automatic upload
   };
 
+  console.log("🚀 ~ MemberForm ~ initialValues:", initialValues);
+  useEffect(() => {
+    if (ndc.member) {
+      setInitialValues(ndc.member);
+    }
+  }, [ndc]);
+
   return (
     <Formik
+      enableReinitialize
       initialValues={initialValues}
       validationSchema={validationSchema}
       onSubmit={(values) => {
         setLoading(true);
-        const formData = new FormData();
-        Object.keys(values).forEach((key) => {
-          if (key === "members") {
-            values.members.forEach((member, index) => {
-              Object.keys(member).forEach((memberKey) => {
+        if (ndc.member) {
+          MembersApi.updateMembers(values)
+            .then((res) => {
+              console.log("🚀 ~ .then ~ res:", res);
+              setLoading(false);
+              history.push(ROUTES.COM.LIST);
+            })
+            .catch((err) => {
+              setLoading(false);
+            });
+        } else {
+          const formData = new FormData();
+          Object.keys(values).forEach((key) => {
+            if (key === "members") {
+              values.members.forEach((member, index) => {
+                Object.keys(member).forEach((memberKey) => {
+                  formData.append(
+                    `members[${index}][${memberKey}]`,
+                    member[memberKey]
+                  );
+                });
+              });
+            } else if (key === "buyerWitness") {
+              Object.keys(values.buyerWitness).forEach((key, index) => {
                 formData.append(
-                  `members[${index}][${memberKey}]`,
-                  member[memberKey]
+                  `buyerWitness[${key}]`,
+                  values.buyerWitness[key]
                 );
               });
-            });
-          } else if (key === "buyerWitness") {
-            Object.keys(values.buyerWitness).forEach((key, index) => {
-              formData.append(`buyerWitness[${key}]`, values.buyerWitness[key]);
-            });
-          } else if (key === "sellerWitness") {
-            Object.keys(values.sellerWitness).forEach((key, index) => {
-              formData.append(
-                `sellerWitness[${key}]`,
-                values.sellerWitness[key]
-              );
-            });
-          }
-        });
-        photos.forEach((photo, index) => {
-          formData.append(`photos[${index}]`, photo);
-        });
-
-        formData.append(`videos[0]`, video);
-        formData.append("ndc", id);
-        MembersApi.createMembers(formData)
-          .then((res) => {
-            setLoading(false);
-            history.push(ROUTES.COM.LIST);
-          })
-          .catch((err) => {
-            setLoading(false);
+            } else if (key === "sellerWitness") {
+              Object.keys(values.sellerWitness).forEach((key, index) => {
+                formData.append(
+                  `sellerWitness[${key}]`,
+                  values.sellerWitness[key]
+                );
+              });
+            }
           });
+          photos.forEach((photo, index) => {
+            formData.append(`photos[${index}]`, photo);
+          });
+
+          formData.append(`videos[0]`, video);
+          formData.append("ndc", id);
+          MembersApi.createMembers(formData)
+            .then((res) => {
+              setLoading(false);
+              history.push(ROUTES.COM.LIST);
+            })
+            .catch((err) => {
+              setLoading(false);
+            });
+        }
       }}
     >
       {({ values, setFieldValue }) => (
@@ -211,52 +255,72 @@ const MemberForm = ({ id }) => {
                         <Row gutter={16}>
                           <Col span={8}>
                             <div className="form-field">
-                              <label>Photo Upload</label>
-                              <Upload
-                                name={`members.${index}.photoUpload`}
-                                beforeUpload={(file) =>
-                                  handleUpload(
-                                    file,
-                                    setFieldValue,
-                                    `members.${index}.photoUpload`
-                                  )
-                                }
-                                showUploadList={false}
-                              >
-                                <Button icon={<UploadOutlined />}>
-                                  Upload Photo
-                                </Button>
-                              </Upload>
-                              <ErrorMessage
-                                name={`members.${index}.photoUpload`}
-                                component="div"
-                                className="error"
-                              />
+                              {ndc.member ? (
+                                <img
+                                  src={`http://localhost:5000/uploads${member.photoUpload.path}`}
+                                  alt="avatar"
+                                  style={{ width: "30%" }}
+                                />
+                              ) : (
+                                <>
+                                  <label>Photo Upload</label>
+                                  <Upload
+                                    name={`members.${index}.photoUpload`}
+                                    beforeUpload={(file) =>
+                                      handleUpload(
+                                        file,
+                                        setFieldValue,
+                                        `members.${index}.photoUpload`
+                                      )
+                                    }
+                                    showUploadList={false}
+                                  >
+                                    <Button icon={<UploadOutlined />}>
+                                      Upload Photo
+                                    </Button>
+                                  </Upload>
+                                  <ErrorMessage
+                                    name={`members.${index}.photoUpload`}
+                                    component="div"
+                                    className="error"
+                                  />
+                                </>
+                              )}
                             </div>
                           </Col>
                           <Col span={8}>
                             <div className="form-field">
-                              <label>CNIC Upload</label>
-                              <Upload
-                                name={`members.${index}.cnicUpload`}
-                                beforeUpload={(file) =>
-                                  handleUpload(
-                                    file,
-                                    setFieldValue,
-                                    `members.${index}.cnicUpload`
-                                  )
-                                }
-                                showUploadList={false}
-                              >
-                                <Button icon={<UploadOutlined />}>
-                                  Upload CNIC
-                                </Button>
-                              </Upload>
-                              <ErrorMessage
-                                name={`members.${index}.cnicUpload`}
-                                component="div"
-                                className="error"
-                              />
+                              {ndc.member ? (
+                                <img
+                                  src={`http://localhost:5000/uploads${member.cnicUpload.path}`}
+                                  alt="avatar"
+                                  style={{ width: "30%" }}
+                                />
+                              ) : (
+                                <>
+                                  <label>CNIC Upload</label>
+                                  <Upload
+                                    name={`members.${index}.cnicUpload`}
+                                    beforeUpload={(file) =>
+                                      handleUpload(
+                                        file,
+                                        setFieldValue,
+                                        `members.${index}.cnicUpload`
+                                      )
+                                    }
+                                    showUploadList={false}
+                                  >
+                                    <Button icon={<UploadOutlined />}>
+                                      Upload CNIC
+                                    </Button>
+                                  </Upload>
+                                  <ErrorMessage
+                                    name={`members.${index}.cnicUpload`}
+                                    component="div"
+                                    className="error"
+                                  />
+                                </>
+                              )}
                             </div>
                           </Col>
                           <Col span={8}>
@@ -336,52 +400,73 @@ const MemberForm = ({ id }) => {
                   />
                 </div>
               </Col>
-              <Col span={8}>
-                <div className="form-field">
-                  <label>CNIC Upload</label>
-                  <Upload
-                    name="buyerWitness.cnicUpload"
-                    beforeUpload={(file) =>
-                      handleUpload(
-                        file,
-                        setFieldValue,
-                        "buyerWitness.cnicUpload"
-                      )
-                    }
-                    showUploadList={false}
-                  >
-                    <Button icon={<UploadOutlined />}>Upload CNIC</Button>
-                  </Upload>
-                  <ErrorMessage
-                    name="buyerWitness.cnicUpload"
-                    component="div"
-                    className="error"
-                  />
-                </div>
-              </Col>
+        
             </Row>
             <Row gutter={16}>
+            <Col span={8}>
+                <div className="form-field">
+                  {ndc.member ? (
+                    <img
+                      src={`http://localhost:5000${ndc.member.buyerWitness.cnicUpload.path}`}
+                      alt="avatar"
+                      style={{ width: "30%" }}
+                    />
+                  ) : (
+                    <>
+                      <label>CNIC Upload</label>
+                      <Upload
+                        name="buyerWitness.cnicUpload"
+                        beforeUpload={(file) =>
+                          handleUpload(
+                            file,
+                            setFieldValue,
+                            "buyerWitness.cnicUpload"
+                          )
+                        }
+                        showUploadList={false}
+                      >
+                        <Button icon={<UploadOutlined />}>Upload CNIC</Button>
+                      </Upload>
+                      <ErrorMessage
+                        name="buyerWitness.cnicUpload"
+                        component="div"
+                        className="error"
+                      />
+                    </>
+                  )}
+                </div>
+              </Col>
               <Col span={8}>
                 <div className="form-field">
-                  <label>Photo Upload</label>
-                  <Upload
-                    name="buyerWitness.photoUpload"
-                    beforeUpload={(file) =>
-                      handleUpload(
-                        file,
-                        setFieldValue,
-                        "buyerWitness.photoUpload"
-                      )
-                    }
-                    showUploadList={false}
-                  >
-                    <Button icon={<UploadOutlined />}>Upload Photo</Button>
-                  </Upload>
-                  <ErrorMessage
-                    name="buyerWitness.photoUpload"
-                    component="div"
-                    className="error"
-                  />
+                  {ndc.member ? (
+                    <img
+                      src={`http://localhost:5000${ndc.member.buyerWitness.photoUpload.path}`}
+                      alt="avatar"
+                      style={{ width: "30%" }}
+                    />
+                  ) : (
+                    <>
+                      <label>Photo Upload</label>
+                      <Upload
+                        name="buyerWitness.photoUpload"
+                        beforeUpload={(file) =>
+                          handleUpload(
+                            file,
+                            setFieldValue,
+                            "buyerWitness.photoUpload"
+                          )
+                        }
+                        showUploadList={false}
+                      >
+                        <Button icon={<UploadOutlined />}>Upload Photo</Button>
+                      </Upload>
+                      <ErrorMessage
+                        name="buyerWitness.photoUpload"
+                        component="div"
+                        className="error"
+                      />
+                    </>
+                  )}
                 </div>
               </Col>
             </Row>
@@ -447,63 +532,108 @@ const MemberForm = ({ id }) => {
                   />
                 </div>
               </Col>
-              <Col span={8}>
-                <div className="form-field">
-                  <label>CNIC Upload</label>
-                  <Upload
-                    name="sellerWitness.cnicUpload"
-                    beforeUpload={(file) =>
-                      handleUpload(
-                        file,
-                        setFieldValue,
-                        "sellerWitness.cnicUpload"
-                      )
-                    }
-                    showUploadList={false}
-                  >
-                    <Button icon={<UploadOutlined />}>Upload CNIC</Button>
-                  </Upload>
-                  <ErrorMessage
-                    name="sellerWitness.cnicUpload"
-                    component="div"
-                    className="error"
-                  />
-                </div>
-              </Col>
+           
             </Row>
             <Row gutter={16}>
+            <Col span={8}>
+                <div className="form-field">
+                  {ndc.member ? (
+                    <img
+                      src={`http://localhost:5000${ndc.member.sellerWitness.cnicUpload.path}`}
+                      alt="avatar"
+                      style={{ width: "30%" }}
+                    />
+                  ) : (
+                    <>
+                      <label>CNIC Upload</label>
+                      <Upload
+                        name="sellerWitness.cnicUpload"
+                        beforeUpload={(file) =>
+                          handleUpload(
+                            file,
+                            setFieldValue,
+                            "sellerWitness.cnicUpload"
+                          )
+                        }
+                        showUploadList={false}
+                      >
+                        <Button icon={<UploadOutlined />}>Upload CNIC</Button>
+                      </Upload>
+                      <ErrorMessage
+                        name="sellerWitness.cnicUpload"
+                        component="div"
+                        className="error"
+                      />
+                    </>
+                  )}
+                </div>
+              </Col>
               <Col span={8}>
                 <div className="form-field">
-                  <label>Photo Upload</label>
-                  <Upload
-                    name="sellerWitness.photoUpload"
-                    beforeUpload={(file) =>
-                      handleUpload(
-                        file,
-                        setFieldValue,
-                        "sellerWitness.photoUpload"
-                      )
-                    }
-                    showUploadList={false}
-                  >
-                    <Button icon={<UploadOutlined />}>Upload Photo</Button>
-                  </Upload>
-                  <ErrorMessage
-                    name="sellerWitness.photoUpload"
-                    component="div"
-                    className="error"
-                  />
+                  {ndc.member ? (
+                    <img
+                      src={`http://localhost:5000${ndc.member.sellerWitness.photoUpload.path}`}
+                      alt="avatar"
+                      style={{ width: "30%" }}
+                    />
+                  ) : (
+                    <>
+                      <label>Photo Upload</label>
+                      <Upload
+                        name="sellerWitness.photoUpload"
+                        beforeUpload={(file) =>
+                          handleUpload(
+                            file,
+                            setFieldValue,
+                            "sellerWitness.photoUpload"
+                          )
+                        }
+                        showUploadList={false}
+                      >
+                        <Button icon={<UploadOutlined />}>Upload Photo</Button>
+                      </Upload>
+                      <ErrorMessage
+                        name="sellerWitness.photoUpload"
+                        component="div"
+                        className="error"
+                      />
+                    </>
+                  )}
                 </div>
               </Col>
             </Row>
           </div>
-          <VideoCapture
-            photos={photos}
-            setPhotos={setPhotos}
-            setRecordedChunks={setRecordedChunks}
-            recordedChunks={recordedChunks}
-            setVideo={setVideo}
-          />
+          {ndc.member ? (
+            <Row>
+              <Col span={12}>
+                <video
+                  src={`http://localhost:5000${ndc.member.video.path}`}
+                  width="750"
+                  height="500"
+                  controls
+                />
+              </Col>
+              <Col span={12}>
+                {ndc.member.photos.map((photo, index) => (
+                  <img
+                    src={`http://localhost:5000${photo.path}`}
+                    alt={`Photo ${index + 1}`}
+                    width="20%"
+                    style={{ marginRight: "12px", marginTop: "12px" }}
+                  />
+                ))}
+              </Col>
+            </Row>
+          ) : (
+            <VideoCapture
+              photos={photos}
+              setPhotos={setPhotos}
+              setRecordedChunks={setRecordedChunks}
+              recordedChunks={recordedChunks}
+              setVideo={setVideo}
+            />
+          )}
+
           <div className="submit-btn">
             <Button
               type="primary"
@@ -511,7 +641,7 @@ const MemberForm = ({ id }) => {
               disabled={loading}
               loading={loading}
             >
-              Submit
+              {ndc.member ? "Update" : "Submit"}
             </Button>
           </div>
         </Form>

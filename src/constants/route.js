@@ -9,6 +9,7 @@ export const ROUTES = {
   DASHBOARD: "/dashboard",
   COM: {
     DETAIL: "/com/:id/detail",
+    EDIT: "/com/:id/edit",
     NEW: "/com/new",
     LIST: "/com",
     // EDIT: "/artists/:id/edit",
